@@ -85,17 +85,49 @@ for e in bundle.get('entry', []):
   echo -e "  ${GREEN}${RESOURCE_TYPE}: ${RES_COUNT} loaded${RESET}"
 done
 
-# Step 4: PIX Linkage (placeholder — requires sim-hospital #237 + sim-generator #271)
-echo ""
-echo -e "${YELLOW}Step 4 (Coming soon): FHIR Linkage resources for multi-org PIX crosswalk${RESET}"
-echo -e "  Linkage resources enable cross-org patient resolution (Synanetics PIX layer)"
-echo -e "  POST /pix/fhir/stu3/Patient  +  POST /pix/fhir/stu3/Linkage"
-echo -e "  Tracking: github.com/dataremodeler/sim-hospital/issues/237"
+echo -e "${BOLD}Step 4: Fetching and posting FHIR Linkage resources (multi-org PIX crosswalk)...${RESET}"
+LINKAGE_RESOURCES=$(curl -sf "${SOURCE_API}/Linkage?_count=500&_format=json" \
+  | python3 -c "
+import json, sys
+bundle = json.load(sys.stdin)
+for e in bundle.get('entry', []):
+    print(json.dumps(e.get('resource', {})))
+" 2>/dev/null || echo "")
+
+if [ -z "$LINKAGE_RESOURCES" ]; then
+  echo -e "  ${YELLOW}Linkage: none returned from source API${RESET}"
+else
+  LINK_LOADED=0
+  LINK_FAILED=0
+  while IFS= read -r resource; do
+    [ -z "$resource" ] && continue
+    RES_ID=$(echo "$resource" | python3 -c "import json,sys; print(json.load(sys.stdin).get('id',''))" 2>/dev/null)
+
+    # POST to main FHIR R4 endpoint
+    HTTP=$(curl -sf -o /dev/null -w "%{http_code}" \
+      -X PUT "${FHIR_ENDPOINT}${FHIR_PATH}/Linkage/${RES_ID}" \
+      -H "Content-Type: application/fhir+json" \
+      -d "$resource" 2>/dev/null || echo "000")
+    if [[ "$HTTP" =~ ^2 ]]; then
+      LINK_LOADED=$((LINK_LOADED + 1))
+    else
+      LINK_FAILED=$((LINK_FAILED + 1))
+      echo "  Warning: Linkage/${RES_ID} returned HTTP ${HTTP}"
+    fi
+
+    # PIX endpoint stub — R4 Linkage POST to Synanetics PIX layer (STU3 format is #239)
+    # POST "${FHIR_ENDPOINT}/pix/fhir/stu3/Linkage" is tracked in issue #239
+    # For now, the R4 PUT above is the operative step.
+  done <<< "$LINKAGE_RESOURCES"
+  echo -e "  ${GREEN}Linkage: ${LINK_LOADED} loaded | ${LINK_FAILED} failed${RESET}"
+  echo -e "  ${YELLOW}Note: STU3 PIX format (/pix/fhir/stu3/Linkage) tracked in issue #239${RESET}"
+fi
 
 echo ""
 echo -e "${BOLD}Import complete.${RESET}"
 echo -e "  Patients loaded: ${LOADED}"
 echo -e "  Query your FHIR Appliance:"
 echo -e "    curl ${FHIR_ENDPOINT}${FHIR_PATH}/Patient?_count=5"
+echo -e "    curl ${FHIR_ENDPOINT}${FHIR_PATH}/Linkage?_count=5"
 echo ""
 echo -e "  Questions? hello@dataremodeler.com"

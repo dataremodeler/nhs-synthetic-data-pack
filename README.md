@@ -8,7 +8,7 @@ A free, synthetic NHS data pack for testing with [Synanetics INTERWEAVE FHIR App
 - FHIR R4 resources: Patient, Encounter, Condition, Observation, Procedure, Medication, AllergyIntolerance
 - HL7v2 messages: ADT^A01 (admission), ADT^A03 (discharge), ORU^R01 (lab results)
 - SUS (Secondary Uses Service) submissions: APC, Outpatient, ECDS attendance records
-- FHIR Linkage resources for multi-org patient crosswalk testing (coming soon)
+- FHIR Linkage resources for multi-org patient crosswalk testing (live — use `import.sh` Step 4)
 - All data is 100% synthetic — no real patient data, no PII
 
 ## Quick start
@@ -105,16 +105,16 @@ Override defaults:
 FHIR_ENDPOINT=http://localhost:8300 PATIENT_COUNT=100 bash scripts/import.sh
 ```
 
-### Coming: multi-org PIX crosswalk
+### Multi-org PIX crosswalk (now live)
 
-The next release adds FHIR Linkage resources for cross-org patient resolution — the format Synanetics' PIX layer uses to identify the same patient across multiple trusts.
+FHIR Linkage resources for cross-org patient resolution are now included. The import script (`scripts/import.sh` Step 4) fetches and POSTs them to your FHIR Appliance.
+
+Each synthetic patient appears in 2–4 organisations (acute, community, GP, social care) with consistent NHS Numbers but org-specific MRNs — the exact scenario needed to test EMPI duplicate detection.
 
 ```
-POST /pix/fhir/stu3/Patient   ← per-org patient identifier
-POST /pix/fhir/stu3/Linkage   ← cross-org resolution
+PUT /fhir/r4/Linkage/{id}          ← R4 Linkage (now live)
+POST /pix/fhir/stu3/Linkage        ← STU3 PIX format (issue #239, coming next)
 ```
-
-Each synthetic patient will appear in 2–4 organisations (acute, community, GP, social care) with consistent NHS Numbers but org-specific MRNs and controlled demographic variance — the exact scenario needed to test EMPI duplicate detection.
 
 ### Coming: MODS v1.0.5 social care records
 
@@ -126,7 +126,7 @@ MODS (Minimum Operational Data Standard for Adult Social Care) records are in de
 - [x] HL7v2 ADT^A01/A03/ORU^R01 messages
 - [x] SUS APC/OP/ECDS submissions
 - [x] Import script for localhost:8300 FHIR Appliance
-- [ ] FHIR Linkage resources for multi-org PIX crosswalk ([#237](https://github.com/dataremodeler/sim-hospital/issues/237))
+- [x] FHIR Linkage resources for multi-org PIX crosswalk ([#237](https://github.com/dataremodeler/sim-hospital/issues/237))
 - [ ] HL7v2 ADT^A08 demographic update messages for EMPI testing ([#249](https://github.com/dataremodeler/sim-hospital/issues/249))
 - [ ] FHIR STU3 Care Connect resources — Synanetics INTERWEAVE native format ([#245](https://github.com/dataremodeler/sim-hospital/issues/245))
 - [ ] MODS v1.0.5 social care records ([#242](https://github.com/dataremodeler/sim-hospital/issues/242))
