@@ -1,6 +1,6 @@
-# DataRemodeler INTERWEAVE Demo Pack
+# Data Remodeler NHS Synthetic Data Pack
 
-A free, synthetic NHS data pack for testing with [Synanetics INTERWEAVE FHIR Appliance](https://github.com/SynaneticsLtd/fhir-appliance-quickstart).
+A free, synthetic NHS data pack for testing FHIR R4, HL7v2 and patient linkage integrations. Includes an import script for the [Synanetics FHIR Appliance](https://github.com/SynaneticsLtd/fhir-appliance-quickstart).
 
 ## What's in the box
 
@@ -53,8 +53,8 @@ GET /fhir/r4/nhs/metadata
 
 ```bash
 # Clone this repo
-git clone https://github.com/dataremodeler/interweave-demo-pack
-cd interweave-demo-pack
+git clone https://github.com/dataremodeler/nhs-synthetic-data-pack
+cd nhs-synthetic-data-pack
 
 # Run the import script (requires FHIR Appliance running at localhost:8300)
 bash scripts/import.sh
@@ -81,7 +81,7 @@ SELECT resource FROM fhir_r4.resources WHERE resource_type = 'Patient' LIMIT 10;
 SELECT message_type, COUNT(*) FROM hl7v2.messages GROUP BY message_type;
 ```
 
-## INTERWEAVE-specific quickstart
+## FHIR Appliance quickstart
 
 The import script (`scripts/import.sh`) loads patients and clinical resources directly into your FHIR Appliance:
 
@@ -90,8 +90,8 @@ The import script (`scripts/import.sh`) loads patients and clinical resources di
 git clone https://github.com/SynaneticsLtd/fhir-appliance-quickstart
 cd fhir-appliance-quickstart && docker-compose up -d
 
-# 2. Import DataRemodeler synthetic patients
-cd ../interweave-demo-pack
+# 2. Import Data Remodeler synthetic patients
+cd ../nhs-synthetic-data-pack
 bash scripts/import.sh
 # → Loads 50 patients + Encounter/Condition/Observation/Procedure
 # → Prints summary: N patients loaded
@@ -128,7 +128,7 @@ MODS (Minimum Operational Data Standard for Adult Social Care) records are in de
 - [x] Import script for localhost:8300 FHIR Appliance
 - [x] FHIR Linkage resources for multi-org PIX crosswalk ([#237](https://github.com/dataremodeler/sim-hospital/issues/237))
 - [ ] HL7v2 ADT^A08 demographic update messages for EMPI testing ([#249](https://github.com/dataremodeler/sim-hospital/issues/249))
-- [ ] FHIR STU3 Care Connect resources — Synanetics INTERWEAVE native format ([#245](https://github.com/dataremodeler/sim-hospital/issues/245))
+- [ ] FHIR STU3 Care Connect resources ([#245](https://github.com/dataremodeler/sim-hospital/issues/245))
 - [ ] MODS v1.0.5 social care records ([#242](https://github.com/dataremodeler/sim-hospital/issues/242))
 - [ ] USA demo pack (Tuva Input Layer + FHIR R4)
 

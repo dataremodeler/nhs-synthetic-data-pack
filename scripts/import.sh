@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# DataRemodeler INTERWEAVE Demo Pack — FHIR Appliance import script
+# Data Remodeler NHS Synthetic Data Pack — FHIR Appliance import script
 # Requires: Synanetics FHIR Appliance quickstart running at localhost:8300
 # See: https://github.com/SynaneticsLtd/fhir-appliance-quickstart
 
@@ -15,7 +15,7 @@ GREEN="\033[0;32m"
 YELLOW="\033[0;33m"
 RESET="\033[0m"
 
-echo -e "${BOLD}DataRemodeler INTERWEAVE Demo Pack — Import${RESET}"
+echo -e "${BOLD}Data Remodeler NHS Synthetic Data Pack — Import${RESET}"
 echo -e "Target:  ${FHIR_ENDPOINT}${FHIR_PATH}"
 echo -e "Source:  ${SOURCE_API}"
 echo -e "Patients: ${PATIENT_COUNT}"
