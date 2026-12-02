@@ -1,4 +1,4 @@
-# Data Remodeler NHS Synthetic Data Pack
+# DataRemodeler NHS Synthetic Data Pack
 
 A free, synthetic NHS data pack for testing FHIR R4, HL7v2 and patient linkage integrations. Includes an import script for the [Synanetics FHIR Appliance](https://github.com/SynaneticsLtd/fhir-appliance-quickstart).
 
@@ -90,7 +90,7 @@ The import script (`scripts/import.sh`) loads patients and clinical resources di
 git clone https://github.com/SynaneticsLtd/fhir-appliance-quickstart
 cd fhir-appliance-quickstart && docker-compose up -d
 
-# 2. Import Data Remodeler synthetic patients
+# 2. Import DataRemodeler synthetic patients
 cd ../nhs-synthetic-data-pack
 bash scripts/import.sh
 # → Loads 50 patients + Encounter/Condition/Observation/Procedure
